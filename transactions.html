@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Transactions</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Banking Fraud Detection System</h1>
+        <p>Transaction Management</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="fraud-alerts.html">Fraud Alerts</a>
+        <a href="customers.html">Customers</a>
+    </nav>
+
+    <main>
+
+        <h2>All Bank Transactions</h2>
+
+        <!-- Search and Filter -->
+        <div class="filters">
+
+            <input type="text" id="searchTransaction" placeholder="Search by Transaction ID...">
+
+            <select id="typeFilter">
+                <option value="All">All Transactions</option>
+                <option value="Deposit">Deposit</option>
+                <option value="Withdrawal">Withdrawal</option>
+                <option value="Transfer">Transfer</option>
+            </select>
+
+        </div>
+
+        <!-- Transaction Table -->
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Account ID</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionsTable">
+                <tr>
+                    <td colspan="6">Loading...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </main>
+
+    <script>
+
+        let allTransactions = [];
+
+        // Load transactions from MySQL API
+        async function loadTransactions() {
+
+            const table = document.getElementById("transactionsTable");
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:3000/transactions"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load transactions");
+                }
+
+                allTransactions = await response.json();
+
+                displayTransactions(allTransactions);
+
+            } catch (error) {
+
+                table.innerHTML =
+                    '<tr><td colspan="6">Unable to load data</td></tr>';
+
+                console.error(error);
+
+            }
+        }
+
+        // Display transactions
+        function displayTransactions(transactions) {
+
+            const table = document.getElementById("transactionsTable");
+
+            table.innerHTML = "";
+
+            if (transactions.length === 0) {
+
+                table.innerHTML =
+                    '<tr><td colspan="6">No transactions found</td></tr>';
+
+                return;
+            }
+
+            transactions.forEach(t => {
+
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td>${t.transaction_id}</td>
+                    <td>${t.account_id}</td>
+                    <td>${t.transaction_type}</td>
+                    <td>₹${Number(t.amount).toLocaleString("en-IN")}</td>
+                    <td>${new Date(t.transaction_date).toLocaleString("en-IN")}</td>
+                    <td>${t.transaction_status}</td>
+                `;
+
+                table.appendChild(row);
+
+            });
+        }
+
+        // Search and filter transactions
+        function filterTransactions() {
+
+            const searchValue =
+                document.getElementById("searchTransaction").value.trim();
+
+            const selectedType =
+                document.getElementById("typeFilter").value;
+
+            const filtered = allTransactions.filter(t => {
+
+                const matchesID =
+                    String(t.transaction_id).includes(searchValue);
+
+                const matchesType =
+                    selectedType === "All" ||
+                    t.transaction_type === selectedType;
+
+                return matchesID && matchesType;
+
+            });
+
+            displayTransactions(filtered);
+        }
+
+        // Search box event
+        document.getElementById("searchTransaction")
+            .addEventListener("input", filterTransactions);
+
+        // Dropdown event
+        document.getElementById("typeFilter")
+            .addEventListener("change", filterTransactions);
+
+        // Start application
+        loadTransactions();
+
+    </script>
+
+</body>
+
+</html>

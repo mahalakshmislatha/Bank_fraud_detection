@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Fraud Detection Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Banking Fraud Detection System</h1>
+        <p>Monitor transactions and detect suspicious activities</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="fraud-alerts.html">Fraud Alerts</a>
+        <a href="customers.html">Customers</a>
+    </nav>
+
+    <main>
+
+        <h2>Dashboard Overview</h2>
+
+        <section class="dashboard-cards">
+
+            <div class="card">
+                <h3>Total Transactions</h3>
+                <p id="totalTransactions">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Amount</h3>
+                <p id="totalAmount">₹0</p>
+            </div>
+
+            <div class="card">
+                <h3>Suspicious Transactions</h3>
+                <p id="suspiciousTransactions">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Critical Transactions</h3>
+                <p id="criticalTransactions">0</p>
+            </div>
+
+        </section>
+
+        <h2>Recent Transactions</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Account ID</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionTable">
+                <tr>
+                    <td colspan="5">Loading transactions...</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Transaction Analytics</h2>
+
+        <div class="chart-container">
+            <canvas id="transactionChart"></canvas>
+        </div>
+
+    </main>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Dashboard JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Alerts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Banking Fraud Detection System</h1>
+        <p>Suspicious Transaction Monitoring</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="index.html">Transactions</a>
+        <a href="fraud-alerts.html">Fraud Alerts</a>
+    </nav>
+
+    <main>
+        <h2>Fraud Alerts</h2>
+
+        <div class="filters">
+
+            <select id="riskFilter">
+                <option value="All">All Risk Levels</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+            </select>
+
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Alert ID</th>
+                    <th>Transaction ID</th>
+                    <th>Account ID</th>
+                    <th>Amount</th>
+                    <th>Risk Level</th>
+                    <th>Alert Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="alertsTable">
+                <tr>
+                    <td colspan="6">Loading alerts...</td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <script>
+        
+            let allAlerts = [];
+
+            async function loadAlerts() {
+                const table = document.getElementById("alertsTable");
+
+                try {
+                    const response = await fetch("http://localhost:3000/fraud-alerts");
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load alerts");
+                    }
+
+                    allAlerts = await response.json();
+
+                    displayAlerts(allAlerts);
+
+                } catch (error) {
+                    table.innerHTML =
+                        '<tr><td colspan="7">Unable to load alerts</td></tr>';
+
+                    console.error(error);
+                }
+            }
+
+            function displayAlerts(alerts) {
+                const table = document.getElementById("alertsTable");
+
+                table.innerHTML = "";
+
+                if (alerts.length === 0) {
+                    table.innerHTML =
+                        '<tr><td colspan="7">No alerts found</td></tr>';
+                    return;
+                }
+
+                alerts.forEach(a => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+            <td>${a.alert_id}</td>
+            <td>${a.transaction_id}</td>
+            <td>${a.account_id}</td>
+            <td>₹${Number(a.amount).toLocaleString("en-IN")}</td>
+            <td>${a.risk_level}</td>
+            <td>${a.alert_message}</td>
+            <td>${a.alert_status}</td>
+        `;
+
+                    table.appendChild(row);
+                });
+            }
+
+            function filterAlerts() {
+                const selectedRisk =
+                    document.getElementById("riskFilter").value;
+
+                const filtered = allAlerts.filter(a => {
+                    return selectedRisk === "All" ||
+                        a.risk_level === selectedRisk;
+                });
+
+                displayAlerts(filtered);
+            }
+
+            document.getElementById("riskFilter")
+                .addEventListener("change", filterAlerts);
+
+            loadAlerts();
+
+    </script>
+
+</body>
+
+</html>

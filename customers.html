@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Customers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Banking Fraud Detection System</h1>
+        <p>Customer Management</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="fraud-alerts.html">Fraud Alerts</a>
+        <a href="customers.html">Customers</a>
+    </nav>
+
+    <main>
+        <h2>Registered Customers</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Registration Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="customersTable">
+                <tr>
+                    <td colspan="6">Loading customers...</td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <script>
+        async function loadCustomers() {
+            const table = document.getElementById("customersTable");
+
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/customers"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load customers");
+                }
+
+                const customers = await response.json();
+
+                table.innerHTML = "";
+
+                customers.forEach(customer => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                <td>${customer.customer_id}</td>
+                <td>${customer.customer_name}</td>
+                <td>${customer.email ?? ""}</td>
+                <td>${customer.phone ?? ""}</td>
+                <td>${customer.city ?? ""}</td>
+                <td>${customer.registration_date ?? ""}</td>
+            `;
+
+                    table.appendChild(row);
+                });
+
+            } catch (error) {
+                table.innerHTML =
+                    '<tr><td colspan="6">Unable to load customers</td></tr>';
+
+                console.error(error);
+            }
+        }
+
+        loadCustomers();
+    </script>
+
+</body>
+
+</html>
